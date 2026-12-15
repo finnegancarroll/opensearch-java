@@ -109,6 +109,21 @@ tasks.withType<Jar> {
 }
 
 publishing {
+    repositories {
+        if (version.toString().endsWith("SNAPSHOT")) {
+            maven(providers.environmentVariable("MAVEN_SNAPSHOTS_S3_REPO")) {
+                name = "Snapshots"
+                credentials(AwsCredentials::class) {
+                    accessKey = System.getenv("AWS_ACCESS_KEY_ID")
+                    secretKey = System.getenv("AWS_SECRET_ACCESS_KEY")
+                    sessionToken = System.getenv("AWS_SESSION_TOKEN")
+                }
+            }
+        }
+        maven(rootProject.layout.buildDirectory.dir("repository")) {
+            name = "localRepo"
+        }
+    }
     publications {
         create<MavenPublication>("publishMaven") {
             from(components["java"])
@@ -118,6 +133,24 @@ publishing {
                 artifactId = "opensearch-java-grpc"
                 description.set("gRPC transport for the OpenSearch Java Client.")
                 url.set("https://github.com/opensearch-project/opensearch-java/")
+                scm {
+                    connection.set("scm:git@github.com:opensearch-project/opensearch-java.git")
+                    developerConnection.set("scm:git@github.com:opensearch-project/opensearch-java.git")
+                    url.set("git@github.com:opensearch-project/opensearch-java.git")
+                }
+                licenses {
+                    license {
+                        name.set("The Apache License, Version 2.0")
+                        url.set("https://www.apache.org/licenses/LICENSE-2.0.txt")
+                    }
+                }
+                developers {
+                    developer {
+                        name.set("opensearch-project")
+                        url.set("https://www.opensearch.org")
+                        inceptionYear.set("2021")
+                    }
+                }
             }
         }
     }
